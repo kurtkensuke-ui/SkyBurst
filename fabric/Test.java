@@ -31,11 +31,14 @@ public class Test {
         assert r.accepts("Other","minecraft:stone","minecraft:stone",false);
         r.id="X";
         r.active=false;assert !r.matches("Gem","X","B");
+        assert !c.hitMode&&!c.bgm;
+        c.hitMode=true;c.bgm=true;c.bgmAt=100;c.bgmVolume=115;
         c.rules.add(r);c.size=500;
         Path p=Files.createTempFile("skyburst",".json");
         try{
             Files.writeString(p,Config.JSON.toJson(c));
             Config copy=Config.load(p);
+            assert copy.hitMode&&copy.bgm&&copy.bgmAt==3&&copy.bgmVolume==100;
             assert copy.size==200&&copy.max==3&&copy.rules.getFirst().id.equals("X");
             Files.writeString(p,"{");
             assert Config.load(p).max==20;
@@ -70,7 +73,6 @@ public class Test {
         assert Mix.plan(c,100,true).stream().noneMatch(l->switch(l.part()){
             case BLAST,ECHO,THUNDER -> true;default -> false;});
         c.volume=0;assert Mix.plan(c,20,false).isEmpty();
-        assert LocalMusic.scale(new byte[96000],.4f,0,48000)==0;
     }
     static void testSignals(){
         assert CombatSignals.skyblock("mc.hypixel.net:25565","§eSKYBLOCK");

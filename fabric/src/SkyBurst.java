@@ -57,6 +57,11 @@ public class SkyBurst implements ClientModInitializer {
         skip=KeyMappingHelper.registerKeyMapping(new KeyMapping("SkyBurst / Skip",74,KeyMapping.Category.MISC));
         ClientCommandRegistrationCallback.EVENT.register((d,r)->d.register(literal("skyburst")
             .executes(ctx->{open=true;return 1;})
+            .then(literal("bgm").executes(ctx->{
+                msg("BGM "+LocalMusic.status());
+                msg(LocalMusic.path.toString());return 1;
+            }).then(literal("test").executes(ctx->{LocalMusic.preview();return 1;}))
+              .then(literal("stop").executes(ctx->{LocalMusic.silence();return 1;})))
             .then(literal("debug").executes(ctx->{debug=!debug;msg("Debug "+debug);return 1;}))
             .then(literal("status").executes(ctx->{msg("enabled="+c.enabled+" combo="+combo.n+"/"+c.max+
                 " skyblock="+sky+" tracked="+tracked.size()+" rules="+c.rules.size()+" baseline="+(totals!=null)+" queued="+queue.size());return 1;}))));
@@ -64,7 +69,8 @@ public class SkyBurst implements ClientModInitializer {
             if(world.isClientSide() && player==mc.player && c.enabled && c.combo
                     && target instanceof Mob m && !player.isSpectator() && m.deathTime==0
                     && !m.isInvisibleTo(player) && player.hasLineOfSight(m)){
-                tracked.put(m,now()+1800);trace("Attack tracked");
+                if(c.hitMode)kill(now(),"attack");
+                else {tracked.put(m,now()+1800);trace("Attack tracked");}
             }
             return InteractionResult.PASS;
         });
@@ -112,7 +118,7 @@ public class SkyBurst implements ClientModInitializer {
         totals=next;
     }
     public static void observe(Component text){
-        if(!sky||text==null||!c.enabled||!c.combo||!c.combatAssist)return;
+        if(c.hitMode||!sky||text==null||!c.enabled||!c.combo||!c.combatAssist)return;
         try{
             if(mc.player!=null&&!mc.player.isSpectator()&&signals.overlay(text.getString(),now()))
                 trace("Combat XP");
@@ -140,7 +146,7 @@ public class SkyBurst implements ClientModInitializer {
         if(active==null&&!queue.isEmpty())show(queue.remove(),t);
         if(active!=null)music(t);
         Impact.tick(t);
-        if(!c.enabled)return;
+        if(!c.enabled){LocalMusic.update(0,c);return;}
         int previous=combo.n;
         combo.tick(t,c);
         if(previous>0&&combo.n==0)trace("Combo expired");
@@ -152,7 +158,7 @@ public class SkyBurst implements ClientModInitializer {
                 trace("SkyBlock "+sky);
             }
         }
-        boolean assist=sky&&c.combatAssist;
+        boolean assist=!c.hitMode&&sky&&c.combatAssist;
         tracked.entrySet().removeIf(e->{
             Mob m=e.getKey();
             if(t>e.getValue()||mc.player.isSpectator()||m.isInvisibleTo(mc.player))return true;

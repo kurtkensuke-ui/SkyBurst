@@ -7,7 +7,7 @@ import java.util.*;
 class Config {
     boolean enabled=true, combo=true, sound=true, pitch=true, animate=true, gauge=true, drops=true, lootSound=true;
     int max=20, seconds=5, volume=70, intensity=80, size=100, opacity=90, x=96, y=10;
-    boolean combatAssist=true, xpOnly=false, explosions=true, thunder=true, bgm=false;
+    boolean hitMode=false, combatAssist=true, xpOnly=false, explosions=true, thunder=true, bgm=false;
     int initial=70, ceiling=100, rise=85, bass=80, bgmAt=10, bgmVolume=35;
     List<Rule> rules=new ArrayList<>();
     static final Gson JSON=new GsonBuilder().setPrettyPrinting().create();

@@ -63,8 +63,9 @@ class Settings extends Screen {
                 number(2,"継続秒数",c.seconds,1,60,1,v->c.seconds=v);
                 toggle(3,"アニメーション",c.animate,()->c.animate=!c.animate);
                 toggle(4,"ゲージ",c.gauge,()->c.gauge=!c.gauge);
-                toggle(5,"SkyBlock 消失 + Combat XP",c.combatAssist,()->c.combatAssist=!c.combatAssist);
-                if(c.combatAssist)toggle(6,"XP 単独推定 (遠距離・誤検出あり)",c.xpOnly,()->c.xpOnly=!c.xpOnly);
+                toggle(7,"HIT 攻撃回数モード",c.hitMode,()->c.hitMode=!c.hitMode);
+                if(!c.hitMode)toggle(5,"SkyBlock 消失 + Combat XP",c.combatAssist,()->c.combatAssist=!c.combatAssist);
+                if(!c.hitMode&&c.combatAssist)toggle(6,"XP 単独推定 (遠距離・誤検出あり)",c.xpOnly,()->c.xpOnly=!c.xpOnly);
             }
             case 2,6->{
                 var items=bag();
@@ -109,7 +110,9 @@ class Settings extends Screen {
                 toggle(0,"BGM",c.bgm,()->c.bgm=!c.bgm);
                 number(1,"開始コンボ",c.bgmAt,1,c.max,1,v->c.bgmAt=v);
                 number(2,"BGM 音量 %",c.bgmVolume,0,100,5,v->c.bgmVolume=v);
-                row(4,"config/skyburst.ogg (Vorbis)",()->{});
+                row(4,"config/skyburst.ogg (Vorbis)",()->{onClose();msg(LocalMusic.path.toString());});
+                row(5,"15 秒試聴",()->{onClose();LocalMusic.preview();});
+                row(6,"停止",LocalMusic::silence);
                 row(8,"戻る",()->go(3));
             }
             case 4->{

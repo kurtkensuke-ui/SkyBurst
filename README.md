@@ -2,11 +2,11 @@
 
 Minecraft Java Edition **26.2** 向けのクライアント専用 MOD。討伐コンボと登録アイテムの獲得を HUD と効果音で通知します。
 
-[SkyBurst 0.2.1 JAR をダウンロード](https://raw.githubusercontent.com/kurtkensuke-ui/SkyBurst/main/dist/SkyBurst-0.2.1%2Bmc26.2-impact.jar) ・ [リリース](https://github.com/kurtkensuke-ui/SkyBurst/releases/tag/v0.2.1-impact) ・ [旧 1.8.9 ChatTriggers 版](LEGACY.md)
+[SkyBurst 0.2.1 JAR をダウンロード](https://raw.githubusercontent.com/kurtkensuke-ui/SkyBurst/main/dist/SkyBurst-0.2.1%2Bmc26.2-bgm.jar) ・ [リリース](https://github.com/kurtkensuke-ui/SkyBurst/releases/tag/v0.2.1-bgm) ・ [旧 1.8.9 ChatTriggers 版](LEGACY.md)
 
 ## Modrinth App での更新
 
-Minecraft を終了し、対象インスタンスのフォルダーを開きます。mods 内の SkyBurst 0.2.0 または旧 0.2.1 を取り出し、上の JAR だけを入れます。既存の Fabric API 0.161.0+26.2 と config/skyburst.json はそのまま使えます。内部バージョンは 0.2.1 のままです。ファイル名の impact で識別してください。
+Minecraft を終了し、対象インスタンスのフォルダーを開きます。mods 内の SkyBurst 0.2.0 または旧 0.2.1 を取り出し、上の JAR だけを入れます。既存の Fabric API 0.161.0+26.2 と config/skyburst.json はそのまま使えます。内部バージョンは 0.2.1 のままです。ファイル名の bgm で識別してください。
 
 ## 新規導入
 
@@ -19,7 +19,13 @@ Minecraft を終了し、対象インスタンスのフォルダーを開きま�
 - `/skyburst` → Audio でコンボ音、獲得音、マスター、爆発、雷鳴を切り替えます。音量・音程・重低音・試聴では初期音量、最大音量、音程上昇率、低音を調整し、任意のコンボと MAX を試聴できます。ゲームのプレイヤー音量にも従います。
 - 初期上限 20 では 1 から打撃・低音・金属音、5 から爆発、10 から雷鳴と衝撃、15 から時間差の爆発と低い咆哮を使います。段階は最大値の 25 / 50 / 75 / 100 % です。最大到達時はチャレンジ達成音とレベルアップ音が鳴ります。継続中は MAX を保ち、追加討伐でファンファーレを繰り返しません。
 - 高速討伐では加算を維持しながら、約 90 ms 内の打撃をまとめます。コンボ音は最大 10 種類、各種類 1 声まで。長い音は短くフェードさせます。別の MOD やリソースパックの音量によってはマスターを下げてください。
-- ローカル BGM は初期 OFF。自分の OGG Vorbis ファイルをインスタンス内の `config/skyburst.ogg` に置き、Audio → ローカル BGM で開始数と音量を指定します。モノラルまたはステレオ、8～96 kHz、128 MiB 以下、0.25 秒以上。ゲームの音楽音量も有効にしてください。Java Sound の既定出力を使います。コンボ終了でフェードアウトします。MP3・URL 非対応です。
+## BGM の再生確認
+
+1. ワールドで `/skyburst bgm` を実行します。自分のチャットに出るパスが音源の配置先です。画面を共有する際は個人フォルダー名を隠してください。
+2. 表示された config フォルダーに OGG Vorbis 音源を skyburst.ogg として保存します。128 MiB 以下、モノラルまたはステレオを推奨します。Opus や MP3 の拡張子変更では再生できません。
+3. `/skyburst bgm test` で討伐や自動再生設定に関係なく 15 秒試聴します。`/skyburst bgm stop` で停止します。音は Minecraft の出力機器に流れます。Minecraft の主音量、SkyBurst のマスター音量、BGM 音量を確認してください。バニラの音楽スライダーは独立しています。
+4. `/skyburst` → Audio → ローカル BGM で ON にし、開始コンボを 1 にして動作確認してください。初期設定は OFF、開始コンボは 10 です。継続中はループし、コンボが途切れるとフェードアウトします。
+5. 討伐を検知しにくい場合は Combo → HIT 攻撃回数モードを ON にできます。直接攻撃した MOB を数えます。討伐判定や Combat XP 判定とは併用しません。空振り、魔法、遠距離攻撃は対象外です。サーバー側のダメージ成立を保証するカウントではありません。
 
 ## マルチプレイでの挙動
 
@@ -44,3 +50,7 @@ Minecraft 26.2 を仮想ディスプレイとオフラインのローカルワ�
 ### 効果音強化版の検証
 
 Minecraft 26.2 で起動し、ローカルワールドで直接討伐、コンボ加算、時間切れ、試聴画面を確認しました。初期設定の 1 / 5 / 10 / 15 / 20 の試聴を OpenAL の仮想出力で録音し、テスト区間でクリッピングは検出されませんでした。OGG は仮想出力でデコード、ループ、フェード、欠損時の処理を検証しました。実機スピーカーでの聴感や FPS の定量計測は未検証です。SkyBlock 固有の経験値表示と死亡・消失の照合は模擬入力で検証しています。
+
+### BGM 修正版の動作確認
+
+Minecraft 26.2 のローカルワールドで、音楽スライダー 0、コンボ 0 の試聴、二重拡張子への警告、HIT 1 での自動再生を確認しました。Minecraft の OpenAL 出力を録音し、テスト OGG の 330 Hz 成分とフェード終了を確認しました。前版の Java Sound 出力は使用しません。
