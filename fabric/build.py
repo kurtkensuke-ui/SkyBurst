@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory(dir='build') as tmp:
     cp = os.pathsep.join(map(str,deps))
     def run(*args):
         subprocess.run(args,check=True)
-    run('javac','--release','25','-encoding','UTF-8','-proc:none','-cp',cp,'-d',classes,*sorted(Path('src').glob('*.java')))
+    run('javac','--release','25','-encoding','UTF-8','-proc:none','-cp',cp,'-d',classes,*sorted(Path('src').rglob('*.java')))
     cp = str(classes)+os.pathsep+cp
     run('javac','--release','25','-proc:none','-cp',cp,'-d',root,'Test.java')
     meta = json.loads(Path('resources/fabric.mod.json').read_text())

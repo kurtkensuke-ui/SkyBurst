@@ -31,13 +31,14 @@ public class SkyBurst implements ClientModInitializer {
     static KeyMapping skip;
     static Object owner,level;
     static final Map<Mob,Long> tracked=new HashMap<>();
-    static final Map<UUID,Long> counted=new HashMap<>();
+    static CombatSignals signals=new CombatSignals();
+    static boolean sky;
     static final Map<Rule,Long> cooldown=new HashMap<>();
     static Map<Rule,Integer> totals;
     record Award(Rule rule,ItemStack stack){}
     static final Queue<Award> queue=new ArrayDeque<>();
     static Award active;
-    static long start,beat,previewEnd;
+    static long start,previewEnd;
     static int preview,step,ticks;
     static long now(){return System.nanoTime()/1000000;}
     static void msg(String s){if(mc.player!=null)mc.player.sendSystemMessage(Component.literal("[SkyBurst] "+s));}
@@ -48,7 +49,7 @@ public class SkyBurst implements ClientModInitializer {
         totals=null;
     }
     static void reset(){
-        tracked.clear();counted.clear();cooldown.clear();queue.clear();
+        tracked.clear();signals=new CombatSignals();sky=false;Impact.clear();LocalMusic.fade();cooldown.clear();queue.clear();
         active=null;totals=null;combo=new Combo();ticks=0;previewEnd=0;
     }
     public void onInitializeClient(){
@@ -58,12 +59,12 @@ public class SkyBurst implements ClientModInitializer {
             .executes(ctx->{open=true;return 1;})
             .then(literal("debug").executes(ctx->{debug=!debug;msg("Debug "+debug);return 1;}))
             .then(literal("status").executes(ctx->{msg("enabled="+c.enabled+" combo="+combo.n+"/"+c.max+
-                " tracked="+tracked.size()+" rules="+c.rules.size()+" baseline="+(totals!=null)+" queued="+queue.size());return 1;}))));
+                " skyblock="+sky+" tracked="+tracked.size()+" rules="+c.rules.size()+" baseline="+(totals!=null)+" queued="+queue.size());return 1;}))));
         AttackEntityCallback.EVENT.register((player,world,hand,target,hit)->{
             if(world.isClientSide() && player==mc.player && c.enabled && c.combo
                     && target instanceof Mob m && !player.isSpectator() && m.deathTime==0
                     && !m.isInvisibleTo(player) && player.hasLineOfSight(m)){
-                tracked.put(m,now()+1300);trace("Attack tracked");
+                tracked.put(m,now()+1800);trace("Attack tracked");
             }
             return InteractionResult.PASS;
         });
@@ -110,6 +111,24 @@ public class SkyBurst implements ClientModInitializer {
         });
         totals=next;
     }
+    public static void observe(Component text){
+        if(!sky||text==null||!c.enabled||!c.combo||!c.combatAssist)return;
+        try{
+            if(mc.player!=null&&!mc.player.isSpectator()&&signals.overlay(text.getString(),now()))
+                trace("Combat XP");
+        }catch(RuntimeException ignored){}
+    }
+    static boolean isSkyBlock(){
+        var server=mc.getCurrentServer();
+        if(server==null||mc.level==null)return false;
+        var side=mc.level.getScoreboard().getDisplayObjective(net.minecraft.world.scores.DisplaySlot.SIDEBAR);
+        return side!=null&&CombatSignals.skyblock(server.ip,side.getDisplayName().getString());
+    }
+    static void kill(long t,String reason){
+        boolean reached=combo.hit(t,c);
+        trace("Kill / "+reason+" / combo "+combo.n);
+        Impact.request(combo.n,reached,t);
+    }
     static void tick(long t){
         if(owner!=mc.player||level!=mc.level){
             owner=mc.player;level=mc.level;open=false;reset();
@@ -120,24 +139,37 @@ public class SkyBurst implements ClientModInitializer {
         if(active!=null&&t-start>=active.rule.duration*1000L)active=null;
         if(active==null&&!queue.isEmpty())show(queue.remove(),t);
         if(active!=null)music(t);
+        Impact.tick(t);
         if(!c.enabled)return;
         int previous=combo.n;
         combo.tick(t,c);
         if(previous>0&&combo.n==0)trace("Combo expired");
         ticks++;
-        if(ticks%100==0)counted.values().removeIf(v->v<t);
+        if(ticks%10==1){
+            boolean detected=isSkyBlock();
+            if(detected!=sky){
+                sky=detected;signals=new CombatSignals();tracked.clear();
+                trace("SkyBlock "+sky);
+            }
+        }
+        boolean assist=sky&&c.combatAssist;
         tracked.entrySet().removeIf(e->{
             Mob m=e.getKey();
-            if(t>e.getValue())return true;
-            // Only count the visible death animation of the directly attacked mob.
-            if(m.isRemoved()||m.isInvisibleTo(mc.player))return true;
-            if(m.deathTime<=0)return false;
-            if(!mc.player.hasLineOfSight(m))return true;
-            if(counted.putIfAbsent(m.getUUID(),t+30000)==null){
-                combo.hit(t,c);trace("Kill / combo "+combo.n);beat(combo.n,t);
+            if(t>e.getValue()||mc.player.isSpectator()||m.isInvisibleTo(mc.player))return true;
+            if(m.deathTime>0&&mc.player.hasLineOfSight(m)){
+                if(signals.death(m.getUUID(),t,assist))kill(t,"death");
+                return true;
             }
+            if(!m.isRemoved())return false;
+            if(assist)signals.lost(m.getUUID(),t);
             return true;
         });
+        if(assist){
+            int extra=signals.resolve(t,c.xpOnly);
+            for(int i=0;i<extra;i++)kill(t,"combat XP");
+        }else if(ticks%100==0)signals.prune(t);
+        Impact.flush(t);
+        LocalMusic.update(combo.n,c);
         var screen=mc.gui.screen();
         boolean blocked=screen!=null&&!(screen instanceof net.minecraft.client.gui.screens.ChatScreen);
         if(blocked||ticks<40||!mc.player.isAlive())totals=null;
@@ -145,18 +177,6 @@ public class SkyBurst implements ClientModInitializer {
     }
     static void play(SoundEvent s,float pitch,float gain){
         if(c.volume>0)mc.player.playSound(s,gain*c.volume/100f,pitch);
-    }
-    static long maxSound;
-    static void beat(int n,long t){
-        if(!c.sound||t-beat<90&&(n<c.max||t-maxSound<250))return;
-        beat=t;
-        int l=n*4/c.max;
-        float p=c.pitch?.72f+1.15f*n/c.max:1;
-        play(NOTE_BLOCK_BASEDRUM.value(),p,1);
-        if(l>=1)play(NOTE_BLOCK_BASS.value(),p*.8f,.6f);
-        if(l>=2)play(NOTE_BLOCK_PLING.value(),p,.4f);
-        if(l>=3)play(NOTE_BLOCK_SNARE.value(),1,.35f);
-        if(l==4){maxSound=t;play(PLAYER_LEVELUP,1.3f,.8f);}
     }
     static void show(Award a,long t){active=a;start=t;step=0;}
     static final float[] notes={1,1.25f,1.5f,2,1.5f,1.67f,2,1.25f,1.5f,2,1.67f,2};

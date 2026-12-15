@@ -12,3 +12,5 @@ bf19510145178df82cd3bd37edd514c13f411531ec5545299fd3abcbc98fe7c2 joml-1.10.8.jar
 c2d93964f0a8b2a846708c7fb1b0a095e7d79dce8ea4c543969ffef508027190 lwjgl-glfw-3.4.1.jar https://libraries.minecraft.net/org/lwjgl/lwjgl-glfw/3.4.1/lwjgl-glfw-3.4.1.jar
 28b8dd3421e11e90d4d93dd3b7c9261aeda2d67645324bee0194e175f6963de2 lwjgl-3.4.1-unsafe.jar https://libraries.minecraft.net/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-unsafe.jar
 7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832 slf4j-api-2.0.17.jar https://libraries.minecraft.net/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar
+e067f29a3701426b67ed973036949c6e58ca5bb53eef7240b2e71e286d252a9e jorbis-0.0.17.jar https://libraries.minecraft.net/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar
+03f0065023bfc3045d71bfb99872451d9ad5a0800a5a0dac34ab8c7d5c134f5d sponge-mixin.jar https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar

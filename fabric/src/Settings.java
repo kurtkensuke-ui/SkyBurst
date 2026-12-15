@@ -59,10 +59,12 @@ class Settings extends Screen {
             }
             case 1->{
                 toggle(0,"コンボ",c.combo,()->c.combo=!c.combo);
-                number(1,"最大コンボ",c.max,2,100,1,v->{c.max=v;reset();});
+                number(1,"最大コンボ",c.max,2,100,1,v->{c.max=v;c.bgmAt=Math.min(c.bgmAt,v);reset();});
                 number(2,"継続秒数",c.seconds,1,60,1,v->c.seconds=v);
                 toggle(3,"アニメーション",c.animate,()->c.animate=!c.animate);
                 toggle(4,"ゲージ",c.gauge,()->c.gauge=!c.gauge);
+                toggle(5,"SkyBlock 消失 + Combat XP",c.combatAssist,()->c.combatAssist=!c.combatAssist);
+                if(c.combatAssist)toggle(6,"XP 単独推定 (遠距離・誤検出あり)",c.xpOnly,()->c.xpOnly=!c.xpOnly);
             }
             case 2,6->{
                 var items=bag();
@@ -86,7 +88,29 @@ class Settings extends Screen {
                 toggle(0,"コンボ音",c.sound,()->c.sound=!c.sound);
                 toggle(1,"獲得音",c.lootSound,()->c.lootSound=!c.lootSound);
                 toggle(2,"音程変化",c.pitch,()->c.pitch=!c.pitch);
-                number(3,"音量",c.volume,0,100,5,v->c.volume=v);
+                number(3,"マスター %",c.volume,0,100,5,v->c.volume=v);
+                toggle(4,"爆発",c.explosions,()->c.explosions=!c.explosions);
+                toggle(5,"雷鳴",c.thunder,()->c.thunder=!c.thunder);
+                row(6,"音量・音程・重低音・試聴",()->go(10));
+                row(7,"ローカル BGM",()->go(11));
+            }
+            case 10->{
+                number(0,"初期音量 %",c.initial,0,c.ceiling,5,v->c.initial=v);
+                number(1,"最大音量 %",c.ceiling,c.initial,100,5,v->c.ceiling=v);
+                number(2,"音程上昇率 %",c.rise,0,150,5,v->c.rise=v);
+                number(3,"重低音 %",c.bass,0,100,5,v->c.bass=v);
+                n=Math.min(n,c.max);
+                number(5,"試聴コンボ",n,1,c.max,1,v->n=v);
+                row(6,"試聴",()->Impact.preview(n));
+                row(7,"MAX 試聴",()->Impact.preview(c.max));
+                row(8,"戻る",()->go(3));
+            }
+            case 11->{
+                toggle(0,"BGM",c.bgm,()->c.bgm=!c.bgm);
+                number(1,"開始コンボ",c.bgmAt,1,c.max,1,v->c.bgmAt=v);
+                number(2,"BGM 音量 %",c.bgmVolume,0,100,5,v->c.bgmVolume=v);
+                row(4,"config/skyburst.ogg (Vorbis)",()->{});
+                row(8,"戻る",()->go(3));
             }
             case 4->{
                 row(0,"ドラッグで移動",()->go(8));
@@ -97,7 +121,7 @@ class Settings extends Screen {
             case 5->{
                 n=Math.min(n,c.max);
                 number(0,"コンボ",n,1,c.max,1,v->n=v);
-                row(1,"コンボ再生",()->{onClose();preview=n;previewEnd=now()+2000;beat(n,now());});
+                row(1,"コンボ再生",()->{onClose();preview=n;previewEnd=now()+2000;Impact.preview(n);});
                 row(3,Hud.ranks[rank],()->{rank=(rank+1)%6;rebuildWidgets();});
                 row(4,"獲得演出を再生",()->{
                     var r=new Rule();r.rank=rank;var item=mc.player.getMainHandItem();

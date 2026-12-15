@@ -1,0 +1,1 @@
+{"required":true,"package":"skyburst.mixin","compatibilityLevel":"JAVA_25","client":["ActionBar"],"injectors":{"defaultRequire":1}}

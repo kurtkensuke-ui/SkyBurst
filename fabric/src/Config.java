@@ -7,6 +7,8 @@ import java.util.*;
 class Config {
     boolean enabled=true, combo=true, sound=true, pitch=true, animate=true, gauge=true, drops=true, lootSound=true;
     int max=20, seconds=5, volume=70, intensity=80, size=100, opacity=90, x=96, y=10;
+    boolean combatAssist=true, xpOnly=false, explosions=true, thunder=true, bgm=false;
+    int initial=70, ceiling=100, rise=85, bass=80, bgmAt=10, bgmVolume=35;
     List<Rule> rules=new ArrayList<>();
     static final Gson JSON=new GsonBuilder().setPrettyPrinting().create();
     static class Rule {
@@ -29,6 +31,12 @@ class Config {
             c.max=Math.clamp(c.max,2,100);
             c.seconds=Math.clamp(c.seconds,1,60);
             c.size=Math.clamp(c.size,50,200);
+            c.initial=Math.clamp(c.initial,0,100);
+            c.ceiling=Math.clamp(c.ceiling,c.initial,100);
+            c.rise=Math.clamp(c.rise,0,150);
+            c.bass=Math.clamp(c.bass,0,100);
+            c.bgmAt=Math.clamp(c.bgmAt,1,c.max);
+            c.bgmVolume=Math.clamp(c.bgmVolume,0,100);
             c.volume=Math.clamp(c.volume,0,100);
             c.intensity=Math.clamp(c.intensity,0,100);
             c.opacity=Math.clamp(c.opacity,5,100);
@@ -46,10 +54,12 @@ class Combo {
     int n;
     long last,peak;
     void tick(long now,Config c){if(now-last>1000L*c.seconds)n=0;}
-    void hit(long now,Config c){
+    boolean hit(long now,Config c){
         tick(now,c);
-        n=n>=c.max?1:n+1;
+        boolean reached=n==c.max-1;
+        n=Math.min(n+1,c.max);
         last=now;
-        if(n==c.max)peak=now+450;
+        if(reached)peak=now+450;
+        return reached;
     }
 }
