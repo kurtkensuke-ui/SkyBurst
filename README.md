@@ -4,7 +4,7 @@ Minecraft Java 1.8.9 向けの討伐コンボとアイテム獲得演出。Forge
 
 ## ダウンロードと起動
 
-[配布 ZIP](https://github.com/kurtkensuke-ui/SkyBurst/releases/download/v0.1.1/SkyBurst-0.1.1.zip) ・ [開発用ソース ZIP](https://github.com/kurtkensuke-ui/SkyBurst/archive/refs/heads/main.zip)
+[配布 ZIP](https://raw.githubusercontent.com/kurtkensuke-ui/SkyBurst/main/dist/SkyBurst-0.1.1.zip) ・ [開発用ソース ZIP](https://github.com/kurtkensuke-ui/SkyBurst/archive/refs/heads/main.zip)
 
 1. 解凍し、内側の SkyBurst フォルダーを config/ChatTriggers/modules/ にコピーします。SkyBurst/metadata.json が直接入るようにします。
 2. シングルプレイで `/ct load` を実行し、`/skyburst` → Preview から演出を確認します。
@@ -32,3 +32,5 @@ node test.cjs
 VS Code でリポジトリ直下を開き、SkyBurst/index.js の kill または scan 内にブレークポイントを置いて F5 を押します。test.cjs が Minecraft の一部を模擬します。描画、サウンド、Forge イベントの実際の挙動はゲーム内で確認してください。
 
 不具合報告には利用バージョン、再現手順、期待した動作、実際の動作、該当する診断行だけを添えてください。個人情報やチャット履歴は除いてください。
+
+[GitHub Actions](https://github.com/kurtkensuke-ui/SkyBurst/actions) で push とプルリクエストごとにテストを実行します。各実行の Artifacts からその時点のビルドを取得できます。
