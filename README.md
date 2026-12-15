@@ -2,12 +2,12 @@
 
 Minecraft Java Edition **26.2** 向けのクライアント専用 MOD。討伐コンボと登録アイテムの獲得を HUD と効果音で通知します。
 
-[SkyBurst 0.2.0 JAR をダウンロード](https://raw.githubusercontent.com/kurtkensuke-ui/SkyBurst/main/dist/SkyBurst-0.2.0%2Bmc26.2.jar) ・ [リリース](https://github.com/kurtkensuke-ui/SkyBurst/releases/tag/v0.2.0) ・ [旧 1.8.9 ChatTriggers 版](LEGACY.md)
+[SkyBurst 0.2.1 JAR をダウンロード](https://raw.githubusercontent.com/kurtkensuke-ui/SkyBurst/main/dist/SkyBurst-0.2.1%2Bmc26.2.jar) ・ [リリース](https://github.com/kurtkensuke-ui/SkyBurst/releases/tag/v0.2.1) ・ [旧 1.8.9 ChatTriggers 版](LEGACY.md)
 
 ## 導入
 
 1. [Fabric Loader](https://fabricmc.net/use/installer/) で Minecraft 26.2 用プロファイルを作成します。Loader 0.20.1 推奨、Java 25 を使用します。
-2. [Fabric API 0.161.2+26.2](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.161.2+26.2/fabric-api-0.161.2+26.2.jar) と SkyBurst の JAR を解凍せず、そのプロファイルの mods フォルダーに置きます。Forge と ChatTriggers は不要です。
+2. [Fabric API 0.161.0+26.2](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.161.0+26.2/fabric-api-0.161.0+26.2.jar) と SkyBurst の JAR を解凍せず、そのプロファイルの mods フォルダーに置きます。Forge と ChatTriggers は不要です。
 3. シングルプレイで `/skyburst` を実行して Preview を開きます。HUD からドラッグ移動、Drops から手動登録や所持品の選択ができます。J キーで現在の獲得演出をスキップします。キーは操作設定から変更できます。
 
 設定は config/skyburst.json に保存します。旧版の設定は自動移行されません。名前は完全一致で、ID 入力時は ID が優先されます。同時に複数の条件を満たす場合は最初のルールを使います。

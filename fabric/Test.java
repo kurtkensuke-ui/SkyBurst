@@ -1,7 +1,15 @@
 package skyburst;
 import java.nio.file.*;
+import net.fabricmc.loader.api.Version;
+import net.fabricmc.loader.api.metadata.version.VersionPredicate;
 public class Test {
     public static void main(String[] args)throws Exception{
+        var requirement=VersionPredicate.parse(args[1]);
+        assert args[0].equals("0.161.0+26.2") : "Compile against the minimum supported Fabric API";
+        assert requirement.test(Version.parse(args[0]));
+        assert requirement.test(Version.parse("0.161.2+26.2"));
+        assert !requirement.test(Version.parse("0.160.0+26.2"));
+        System.out.println("Fabric API "+args[0]+" accepted by "+args[1]);
         Config c=new Config();
         Combo b=new Combo();
         b.hit(0,c);b.hit(5000,c);assert b.n==2;

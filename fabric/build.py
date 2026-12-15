@@ -1,5 +1,5 @@
 """Build with JDK 25. Minecraft 26.2 uses unobfuscated class names."""
-import hashlib, os, subprocess, tempfile, zipfile
+import json, hashlib, os, subprocess, tempfile, zipfile
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
@@ -22,6 +22,7 @@ with tempfile.TemporaryDirectory(dir='build') as tmp:
     root = Path(tmp)
     classes = root/'classes'
     with zipfile.ZipFile(cache/'api.jar') as api:
+        api_version = json.loads(api.read('fabric.mod.json'))['version']
         for name in api.namelist():
             if name.startswith('META-INF/jars/') and name.endswith('.jar'):
                 nested = root/Path(name).name
@@ -33,8 +34,9 @@ with tempfile.TemporaryDirectory(dir='build') as tmp:
     run('javac','--release','25','-encoding','UTF-8','-proc:none','-cp',cp,'-d',classes,*sorted(Path('src').glob('*.java')))
     cp = str(classes)+os.pathsep+cp
     run('javac','--release','25','-proc:none','-cp',cp,'-d',root,'Test.java')
-    run('java','-ea','-cp',str(root)+os.pathsep+cp,'skyburst.Test')
-    target = Path('build/SkyBurst-0.2.0+mc26.2.jar')
+    meta = json.loads(Path('resources/fabric.mod.json').read_text())
+    run('java','-ea','-cp',str(root)+os.pathsep+cp,'skyburst.Test',api_version,meta['depends']['fabric-api'])
+    target = Path(f"build/SkyBurst-{meta['version']}+mc{meta['depends']['minecraft']}.jar")
     with zipfile.ZipFile(target,'w') as out:
         for directory in (classes,Path('resources')):
             for p in sorted(directory.rglob('*')):
