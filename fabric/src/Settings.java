@@ -41,7 +41,7 @@ class Settings extends Screen {
     void edit(int i,ItemStack item){
         index=i;
         draft=i<0?new Rule():Config.JSON.fromJson(Config.JSON.toJson(c.rules.get(i)),Rule.class);
-        if(item!=null){draft.name=item.getHoverName().getString();draft.id=id(item);}
+        if(item!=null){draft.name=item.getHoverName().getString();draft.id=mc.isLocalServer()?id(item):"";}
         go(7);
     }
     protected void init(){

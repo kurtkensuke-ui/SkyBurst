@@ -13,6 +13,12 @@ class Config {
         String name="", id="", label="ITEM GET";
         boolean active=true;
         int rank=1, duration=3, tone;
+        boolean accepts(String title,String key,String vanilla,boolean local){
+            // Older SkyBlock rules may have only a non-namespaced custom ID.
+            if(!local&&!id.isBlank()&&!id.contains(":"))
+                return active&&!name.isBlank()&&name.equals(title);
+            return matches(title,key,vanilla);
+        }
         boolean matches(String title,String key,String vanilla){
             return active && (id.isBlank()?name.equals(title):id.equals(key)||id.equals(vanilla));
         }

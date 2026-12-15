@@ -29,7 +29,7 @@ public class SkyBurst implements ClientModInitializer {
     static Combo combo=new Combo();
     static boolean debug,open;
     static KeyMapping skip;
-    static Object owner;
+    static Object owner,level;
     static final Map<Mob,Long> tracked=new HashMap<>();
     static final Map<UUID,Long> counted=new HashMap<>();
     static final Map<Rule,Long> cooldown=new HashMap<>();
@@ -60,7 +60,9 @@ public class SkyBurst implements ClientModInitializer {
             .then(literal("status").executes(ctx->{msg("enabled="+c.enabled+" combo="+combo.n+"/"+c.max+
                 " tracked="+tracked.size()+" rules="+c.rules.size()+" baseline="+(totals!=null)+" queued="+queue.size());return 1;}))));
         AttackEntityCallback.EVENT.register((player,world,hand,target,hit)->{
-            if(player==mc.player && c.enabled && c.combo && target instanceof Mob m && m.isAlive()&&!player.isSpectator()){
+            if(world.isClientSide() && player==mc.player && c.enabled && c.combo
+                    && target instanceof Mob m && !player.isSpectator() && m.deathTime==0
+                    && !m.isInvisibleTo(player) && player.hasLineOfSight(m)){
                 tracked.put(m,now()+1300);trace("Attack tracked");
             }
             return InteractionResult.PASS;
@@ -79,6 +81,8 @@ public class SkyBurst implements ClientModInitializer {
     }
     static String vanilla(ItemStack s){return BuiltInRegistries.ITEM.getKey(s.getItem()).toString();}
     static String id(ItemStack s){
+        // Remote servers: never read private custom tags for item identification.
+        if(!mc.isLocalServer())return vanilla(s);
         var data=s.get(DataComponents.CUSTOM_DATA);
         if(data==null)return vanilla(s);
         var tag=data.copyTag();
@@ -95,7 +99,7 @@ public class SkyBurst implements ClientModInitializer {
         Map<Rule,ItemStack> icons=new HashMap<>();
         for(var s:bag()){
             String title=s.getHoverName().getString(), key=id(s), base=vanilla(s);
-            for(var r:c.rules)if(r.matches(title,key,base)){
+            for(var r:c.rules)if(r.accepts(title,key,base,mc.isLocalServer())){
                 next.merge(r,s.getCount(),Integer::sum);icons.put(r,s);break;
             }
         }
@@ -107,7 +111,9 @@ public class SkyBurst implements ClientModInitializer {
         totals=next;
     }
     static void tick(long t){
-        if(owner!=mc.player){owner=mc.player;reset();}
+        if(owner!=mc.player||level!=mc.level){
+            owner=mc.player;level=mc.level;open=false;reset();
+        }
         if(mc.player==null)return;
         if(open){open=false;mc.gui.setScreen(new Settings());}
         while(skip.consumeClick())active=null;
@@ -123,13 +129,18 @@ public class SkyBurst implements ClientModInitializer {
         tracked.entrySet().removeIf(e->{
             Mob m=e.getKey();
             if(t>e.getValue())return true;
-            if(!m.isDeadOrDying())return m.isRemoved();
+            // Only count the visible death animation of the directly attacked mob.
+            if(m.isRemoved()||m.isInvisibleTo(mc.player))return true;
+            if(m.deathTime<=0)return false;
+            if(!mc.player.hasLineOfSight(m))return true;
             if(counted.putIfAbsent(m.getUUID(),t+30000)==null){
                 combo.hit(t,c);trace("Kill / combo "+combo.n);beat(combo.n,t);
             }
             return true;
         });
-        if(mc.gui.screen()!=null||ticks<40)totals=null;
+        var screen=mc.gui.screen();
+        boolean blocked=screen!=null&&!(screen instanceof net.minecraft.client.gui.screens.ChatScreen);
+        if(blocked||ticks<40||!mc.player.isAlive())totals=null;
         else if(c.drops&&!c.rules.isEmpty()&&ticks%5==0)scan(t);
     }
     static void play(SoundEvent s,float pitch,float gain){

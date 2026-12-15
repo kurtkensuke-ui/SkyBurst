@@ -22,6 +22,11 @@ public class Test {
         r.name="Gem";assert r.matches("Gem","A","B");
         r.id="X";assert !r.matches("Gem","A","B");
         assert r.matches("Other","X","B")&&r.matches("Other","A","X");
+        assert r.accepts("Gem","minecraft:stone","minecraft:stone",false);
+        assert !r.accepts("Other","X","minecraft:stone",false);
+        r.id="minecraft:stone";
+        assert r.accepts("Other","minecraft:stone","minecraft:stone",false);
+        r.id="X";
         r.active=false;assert !r.matches("Gem","X","B");
         c.rules.add(r);c.size=500;
         Path p=Files.createTempFile("skyburst",".json");
