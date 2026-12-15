@@ -19,3 +19,16 @@ jobs:
             SkyBurst/index.js
             SkyBurst/metadata.json
             README.txt
+  fabric:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: python3 fabric/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SkyBurst-Fabric-26.2
+          path: fabric/build/*.jar

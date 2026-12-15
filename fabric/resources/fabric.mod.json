@@ -1,0 +1,5 @@
+{
+  "schemaVersion":1,"id":"skyburst","name":"SkyBurst","version":"0.2.0",
+  "environment":"client","entrypoints":{"client":["skyburst.SkyBurst"]},
+  "depends":{"minecraft":"26.2","java":">=25","fabricloader":">=0.18.4","fabric-api":">=0.161.2"}
+}

@@ -1,36 +1,32 @@
-# SkyBurst
+# SkyBurst | Fabric 26.2
 
-Minecraft Java 1.8.9 向けの討伐コンボとアイテム獲得演出。Forge と ChatTriggers 2.2 系を使う開発版です。Minecraft 実機と Hypixel での動作、利用規約への適合性は未確認です。
+Minecraft Java Edition **26.2** 向けのクライアント専用 MOD。討伐コンボと登録アイテムの獲得を HUD と効果音で通知します。
 
-## ダウンロードと起動
+[SkyBurst 0.2.0 JAR をダウンロード](https://raw.githubusercontent.com/kurtkensuke-ui/SkyBurst/main/dist/SkyBurst-0.2.0%2Bmc26.2.jar) ・ [リリース](https://github.com/kurtkensuke-ui/SkyBurst/releases/tag/v0.2.0) ・ [旧 1.8.9 ChatTriggers 版](LEGACY.md)
 
-[配布 ZIP](https://raw.githubusercontent.com/kurtkensuke-ui/SkyBurst/main/dist/SkyBurst-0.1.1.zip) ・ [開発用ソース ZIP](https://github.com/kurtkensuke-ui/SkyBurst/archive/refs/heads/main.zip)
+## 導入
 
-1. 解凍し、内側の SkyBurst フォルダーを config/ChatTriggers/modules/ にコピーします。SkyBurst/metadata.json が直接入るようにします。
-2. シングルプレイで `/ct load` を実行し、`/skyburst` → Preview から演出を確認します。
-3. Drops でアイテムを登録し、Apply で保存します。詳細は [導入・検証手順](README.txt) を参照してください。
+1. [Fabric Loader](https://fabricmc.net/use/installer/) で Minecraft 26.2 用プロファイルを作成します。Loader 0.20.1 推奨、Java 25 を使用します。
+2. [Fabric API 0.161.2+26.2](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.161.2+26.2/fabric-api-0.161.2+26.2.jar) と SkyBurst の JAR を解凍せず、そのプロファイルの mods フォルダーに置きます。Forge と ChatTriggers は不要です。
+3. シングルプレイで `/skyburst` を実行して Preview を開きます。HUD からドラッグ移動、Drops から手動登録や所持品の選択ができます。J キーで現在の獲得演出をスキップします。キーは操作設定から変更できます。
 
-## ゲーム内のデバッグ
+設定は config/skyburst.json に保存します。旧版の設定は自動移行されません。名前は完全一致で、ID 入力時は ID が優先されます。同時に複数の条件を満たす場合は最初のルールを使います。
 
-- `/skyburst status` で有効状態、コンボ数、追跡中の MOB 数、登録ルール数、所持数の基準があるか、演出の待機数を確認できます。
-- `/skyburst debug` でローカルチャットの診断表示を切り替えます。初期状態は OFF です。
-- 直接攻撃で Attack tracked、1.3 秒以内の死亡検出で Kill、時間切れで Combo expired と表示します。共同討伐では誤判定があり得ます。
-- アイテムは画面を閉じて baseline=true になってから拾います。Drop が出たら所持数の増加を検出しています。
-- 修正後はモジュールの index.js を更新し、`/ct load` で再読み込みします。設定ファイルは上書きしないでください。
+## 検証
 
-## 開発とテスト
+- `/skyburst debug` で診断表示を切り替え、`/skyburst status` で追跡数、コンボ、ルール数、所持数の初期化状態と待機数を確認できます。
+- 直接攻撃後 1.3 秒以内の死亡を推定でカウントします。共同討伐、遠距離攻撃、特殊な敵では誤検出や未検出があります。
+- GUI を閉じた状態で 5 tick ごとに装備を含む所持総数を照合します。参加直後、GUI 操作中、基準値取得時は通知しません。同一ルールは 1.5 秒抑制します。
+- 開発版です。Minecraft 実機と Hypixel での動作、規約適合性は未確認です。利用するサーバーの最新ルールを確認してください。
 
-Node.js 22 推奨。追加パッケージは不要です。
+## ビルドとデバッグ
+
+JDK 25、Python 3.10 以降、curl が必要です。リポジトリ直下で次を実行します。
 
 ```sh
-git clone https://github.com/kurtkensuke-ui/SkyBurst.git
-cd SkyBurst
-node --check SkyBurst/index.js
-node test.cjs
+python3 fabric/build.py
 ```
 
-VS Code でリポジトリ直下を開き、SkyBurst/index.js の kill または scan 内にブレークポイントを置いて F5 を押します。test.cjs が Minecraft の一部を模擬します。描画、サウンド、Forge イベントの実際の挙動はゲーム内で確認してください。
+依存ファイルを SHA-256 で検証し、26.2 の公式クライアントと Fabric API に対してコンパイルします。コンボ、ルール、設定のテストとクラス読み込みを確認して fabric/build に JAR を出力します。ゲーム本体は含みません。更新時は Minecraft を終了して古い JAR を置き換えます。
 
-不具合報告には利用バージョン、再現手順、期待した動作、実際の動作、該当する診断行だけを添えてください。個人情報やチャット履歴は除いてください。
-
-[GitHub Actions](https://github.com/kurtkensuke-ui/SkyBurst/actions) で push とプルリクエストごとにテストを実行します。各実行の Artifacts からその時点のビルドを取得できます。
+[Actions](https://github.com/kurtkensuke-ui/SkyBurst/actions) の fabric ジョブで毎回ビルドし、Artifacts に保存します。Node.js のテストと既存の VS Code 設定は旧版専用です。
